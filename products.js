@@ -22,7 +22,7 @@
   stock     number you actually have. Caps the cart quantity.
             At 5 or fewer the card shows "Only N left". At 0 it shows "Sold out".
   tag       optional badge text, e.g. "New"
-  img       photo path (square photos look best), put files in /images
+  img       photo path (square photos look best), put files in the main folder, next to index.html
   reviews   optional list of { name, stars (1-5), text }
 */
 
@@ -45,7 +45,7 @@ window.PRODUCTS = [
     long: "Full-body inflatable rat costume. Plug in the fan and you are a rat. One size fits most adults.",
     price: 34.99,
     stock: 4,
-    img: "images/rat-costume.webp",
+    img: "rat-costume.webp",
     reviews: [
       { name: "kai_",   stars: 5, text: "became a rat" },
       { name: "mo",     stars: 4, text: "fan loud" },
@@ -59,7 +59,7 @@ window.PRODUCTS = [
     long: "Classic nacho cheese tortilla chips, single 1.75 oz bag.",
     price: 1.99,
     stock: 24,
-    img: "images/doritos-nacho.webp",
+    img: "doritos-nacho.webp",
     reviews: [
       { name: "dre",  stars: 5, text: "good" },
       { name: "ana",  stars: 5, text: "chips" },
@@ -73,7 +73,7 @@ window.PRODUCTS = [
     long: "Two alkaline AA batteries. Exactly what it says.",
     price: 2.99,
     stock: 12,
-    img: "images/duracell-aa-2pack.webp",
+    img: "duracell-aa-2pack.webp",
     reviews: [
       { name: "sam",  stars: 5, text: "powered" },
       { name: "rj",   stars: 4, text: "fine" }
@@ -86,7 +86,7 @@ window.PRODUCTS = [
     long: "Three individual Skittles, one green, one blue, one pink. Not a bag. Three.",
     price: 0.99,
     stock: 3,
-    img: "images/skittles-3pack.webp",
+    img: "skittles-3pack.webp",
     reviews: [
       { name: "lio",   stars: 3, text: "only 3" },
       { name: "wren",  stars: 5, text: "tasted" },
@@ -100,7 +100,7 @@ window.PRODUCTS = [
     long: "Big 40 oz (2.5 lb) squeeze bottle of raw, unfiltered honey.",
     price: 13.99,
     stock: 5,
-    img: "images/nates-raw-honey.webp",
+    img: "nates-raw-honey.webp",
     reviews: [
       { name: "bea",   stars: 5, text: "sweet" },
       { name: "omar",  stars: 5, text: "big" },
