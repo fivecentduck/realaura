@@ -4,12 +4,36 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>realaurastore.online</title>
+<meta name="description" content="Shop now">
+<meta name="theme-color" content="#0d0d0d">
+
+<!-- Link preview (Discord, iMessage, X, etc.) -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="realaurastore">
+<meta property="og:title" content="realaurastore">
+<meta property="og:description" content="Shop now">
+<meta property="og:url" content="https://realaurastore.online/">
+<meta property="og:image" content="https://realaurastore.online/preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="realaurastore">
+<meta name="twitter:description" content="Shop now">
+<meta name="twitter:image" content="https://realaurastore.online/preview.png">
+
+<!-- Vercel Web Analytics (turn it on in your Vercel project: Analytics tab) -->
+<script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
+<script defer src="/_vercel/insights/script.js"></script>
+
 <style>
   :root {
     --bg: #0d0d0d;
     --fg: #f3f3f3;
-    --muted: rgba(243, 243, 243, 0.45);
-    --line: rgba(243, 243, 243, 0.18);
+    --muted: rgba(243, 243, 243, 0.5);
+    --line: rgba(243, 243, 243, 0.16);
+    --card: #141414;
+    --accent: #ff4d8d;
+    --green: #7ddc8a;
     color-scheme: dark;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
@@ -19,110 +43,580 @@
     -webkit-font-smoothing: antialiased;
     overflow: hidden;
   }
+  button { font: inherit; color: inherit; cursor: pointer; background: none; border: 0; }
+  a { color: inherit; }
 
+  /* ---------- Views ---------- */
   .view {
     position: absolute; inset: 0;
-    display: flex; flex-direction: column; align-items: center; justify-content: center;
-    padding: max(24px, env(safe-area-inset-top)) max(24px, env(safe-area-inset-right))
-             max(24px, env(safe-area-inset-bottom)) max(24px, env(safe-area-inset-left));
+    display: flex; flex-direction: column;
+    overflow-y: auto; overflow-x: hidden;
+    -webkit-overflow-scrolling: touch;
     opacity: 0; visibility: hidden; transform: translateY(8px);
-    transition: opacity .45s ease, transform .45s ease, visibility 0s linear .45s;
+    transition: opacity .4s ease, transform .4s ease, visibility 0s linear .4s;
   }
   .view.active {
     opacity: 1; visibility: visible; transform: none;
-    transition: opacity .45s ease, transform .45s ease, visibility 0s;
+    transition: opacity .4s ease, transform .4s ease, visibility 0s;
   }
 
-  /* Title */
+  /* ---------- Home ---------- */
+  .home-inner {
+    flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: max(24px, env(safe-area-inset-top)) max(24px, env(safe-area-inset-right)) 24px max(24px, env(safe-area-inset-left));
+  }
   .title {
-    color: var(--fg);
-    font: inherit; font-weight: 800;
-    font-size: clamp(1.7rem, 8.4vw, 5.5rem);
-    letter-spacing: -0.045em; line-height: 1;
-    text-align: center; max-width: 100%;
+    font-weight: 800; font-size: clamp(1.7rem, 8.4vw, 5.5rem);
+    letter-spacing: -0.045em; line-height: 1; text-align: center; max-width: 100%;
     padding: 0.15em 0.1em;
-    transition: transform .25s ease, opacity .25s ease;
   }
-
-  /* Icon row */
-  .icons {
-    display: flex; gap: clamp(14px, 3vw, 22px);
-    margin-top: clamp(14px, 3vh, 26px);
-    height: 56px;
-    opacity: 0; transform: translateY(-6px); pointer-events: none;
-    transition: opacity .45s ease, transform .45s ease;
-  }
-  .icons.show { opacity: 1; transform: none; pointer-events: auto; }
-
-  .icon-btn {
+  .icons { display: flex; gap: clamp(14px, 3vw, 22px); margin-top: clamp(14px, 3vh, 26px); }
+  .icon-btn, .round {
     width: 56px; height: 56px; border-radius: 999px;
-    display: grid; place-items: center;
-    border: 1.5px solid var(--line);
-    background: transparent; color: var(--fg); text-decoration: none; cursor: pointer;
+    display: grid; place-items: center; position: relative;
+    border: 1.5px solid var(--line); text-decoration: none;
     transition: transform .2s ease, background .2s ease, border-color .2s ease;
   }
   .icon-btn svg { width: 26px; height: 26px; display: block; }
-  .icon-btn:hover { transform: translateY(-2px); background: rgba(255,255,255,0.08); border-color: rgba(243,243,243,0.5); }
-  .icon-btn:active { transform: scale(0.94); }
-  .icon-btn:focus-visible { outline: 2px solid var(--fg); outline-offset: 3px; }
+  .icon-btn:hover, .round:hover { transform: translateY(-2px); background: rgba(255,255,255,.08); border-color: rgba(243,243,243,.5); }
+  .icon-btn:active, .round:active { transform: scale(.94); }
+  .round { width: 44px; height: 44px; }
+  .round svg { width: 20px; height: 20px; }
+  :focus-visible { outline: 2px solid var(--fg); outline-offset: 3px; }
 
-  /* Store page */
-  .back {
-    position: absolute;
-    top: max(20px, env(safe-area-inset-top)); left: max(20px, env(safe-area-inset-left));
-    width: 44px; height: 44px; border-radius: 999px;
-    display: grid; place-items: center;
-    background: transparent; border: 1.5px solid var(--line); color: var(--fg); cursor: pointer;
-    transition: background .2s ease, transform .2s ease;
+  /* ---------- Top bar ---------- */
+  .bar {
+    position: sticky; top: 0; z-index: 5;
+    display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; gap: 12px;
+    padding: max(14px, env(safe-area-inset-top)) max(20px, env(safe-area-inset-right)) 14px max(20px, env(safe-area-inset-left));
+    background: rgba(13,13,13,.88); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
   }
-  .back:hover { background: rgba(255,255,255,0.08); }
-  .back:active { transform: scale(0.94); }
-  .back svg { width: 20px; height: 20px; }
-  .soon {
-    font-weight: 600; letter-spacing: -0.02em;
-    font-size: clamp(1rem, 3.2vw, 1.25rem);
-    color: var(--muted);
+  .bar h2 { text-align: center; font-weight: 700; letter-spacing: -0.03em; font-size: 1.05rem; }
+  .count {
+    position: absolute; top: -6px; right: -6px; min-width: 20px; height: 20px; padding: 0 5px;
+    border-radius: 999px; background: var(--accent); color: #fff; font-size: 11px; font-weight: 700;
+    display: grid; place-items: center; transform: scale(0); transition: transform .25s cubic-bezier(.3,1.6,.5,1);
   }
+  .count.has { transform: scale(1); }
+  .count.bump { animation: bump .35s ease; }
+  @keyframes bump { 50% { transform: scale(1.35); } }
+
+  /* ---------- Store grid ---------- */
+  .intro { text-align: center; color: var(--muted); font-size: .9rem; padding: 4px 20px 18px; }
+  .grid {
+    width: 100%; max-width: 1100px; margin: 0 auto;
+    padding: 0 max(20px, env(safe-area-inset-right)) 32px max(20px, env(safe-area-inset-left));
+    display: grid; gap: 16px;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
+  }
+  .card {
+    background: var(--card); border: 1px solid var(--line); border-radius: 20px; overflow: hidden;
+    display: flex; flex-direction: column; transition: transform .25s ease, border-color .25s ease;
+  }
+  .card:hover { transform: translateY(-3px); border-color: rgba(243,243,243,.35); }
+  .card.out { opacity: .6; }
+  .card.out:hover { transform: none; }
+  .art { position: relative; aspect-ratio: 4 / 3; background: radial-gradient(circle at 50% 40%, #1c1c1c, #0f0f0f 70%); border-bottom: 1px solid var(--line); }
+  .art svg { width: 100%; height: 100%; display: block; }
+  .badges { position: absolute; top: 10px; right: 10px; display: flex; flex-direction: column; gap: 6px; align-items: flex-end; }
+  .badge {
+    font-size: 11px; font-weight: 800; letter-spacing: .02em; padding: 4px 8px; border-radius: 8px;
+    background: var(--accent); color: #fff;
+  }
+  .badge.limited { background: var(--fg); color: #0d0d0d; }
+  .badge.sold { background: #2a2a2a; color: var(--muted); border: 1px solid var(--line); }
+  .info { padding: 16px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+  .info h3 { font-size: 1.05rem; font-weight: 700; letter-spacing: -0.02em; }
+  .desc { color: var(--muted); font-size: .86rem; line-height: 1.4; flex: 1; }
+  .row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 10px; flex-wrap: wrap; }
+  .price { display: flex; align-items: baseline; gap: 8px; }
+  .price .now { font-weight: 800; font-size: 1.15rem; letter-spacing: -0.02em; }
+  .price s { color: var(--muted); font-size: .85rem; }
+  .add {
+    padding: 10px 16px; border-radius: 999px; border: 1.5px solid var(--line); font-weight: 600; font-size: .86rem;
+    transition: background .2s ease, border-color .2s ease, transform .15s ease, color .2s ease;
+  }
+  .add:hover:not(:disabled) { background: var(--fg); color: #0d0d0d; border-color: var(--fg); }
+  .add:active:not(:disabled) { transform: scale(.95); }
+  .add:disabled { cursor: not-allowed; color: var(--muted); }
+  .add.done { background: var(--green); border-color: var(--green); color: #0d0d0d; }
+
+  /* ---------- Info pages ---------- */
+  .page-body { width: 100%; max-width: 640px; margin: 0 auto; padding: 8px max(24px, env(safe-area-inset-right)) 40px max(24px, env(safe-area-inset-left)); }
+  .page-body h1 { font-size: clamp(1.6rem, 6vw, 2.2rem); letter-spacing: -0.04em; font-weight: 800; margin-bottom: 14px; }
+  .page-body h3 { font-size: 1rem; margin: 22px 0 6px; letter-spacing: -0.01em; }
+  .page-body p { color: rgba(243,243,243,.75); line-height: 1.6; font-size: .95rem; }
+
+  /* ---------- Footer ---------- */
+  .foot {
+    margin-top: auto; padding: 18px 20px max(22px, env(safe-area-inset-bottom));
+    display: flex; flex-wrap: wrap; gap: 6px 18px; justify-content: center; font-size: .8rem;
+  }
+  .foot a { color: var(--muted); text-decoration: none; transition: color .2s ease; }
+  .foot a:hover { color: var(--fg); }
+
+  /* ---------- Cart drawer ---------- */
+  .scrim { position: fixed; inset: 0; background: rgba(0,0,0,.6); opacity: 0; visibility: hidden; transition: opacity .3s ease, visibility 0s linear .3s; z-index: 20; }
+  .scrim.on { opacity: 1; visibility: visible; transition: opacity .3s ease, visibility 0s; }
+  .drawer {
+    position: fixed; top: 0; right: 0; bottom: 0; width: min(420px, 100vw); z-index: 21;
+    background: #111; border-left: 1px solid var(--line);
+    display: flex; flex-direction: column;
+    transform: translateX(100%); visibility: hidden; transition: transform .35s cubic-bezier(.2,.8,.2,1), visibility 0s linear .35s;
+  }
+  .drawer.on { transform: none; visibility: visible; transition: transform .35s cubic-bezier(.2,.8,.2,1), visibility 0s; }
+  .drawer-head { display: flex; align-items: center; justify-content: space-between; padding: max(16px, env(safe-area-inset-top)) 20px 14px; border-bottom: 1px solid var(--line); }
+  .drawer-head h2 { font-size: 1.1rem; letter-spacing: -0.02em; }
+  .drawer-body { flex: 1; overflow-y: auto; padding: 8px 20px; }
+  .empty { color: var(--muted); text-align: center; padding: 60px 0; font-size: .95rem; }
+  .line { display: grid; grid-template-columns: 64px 1fr auto; gap: 12px; align-items: center; padding: 14px 0; border-bottom: 1px solid var(--line); }
+  .line .mini { width: 64px; height: 48px; border-radius: 10px; overflow: hidden; background: #181818; border: 1px solid var(--line); }
+  .line .mini svg { width: 100%; height: 100%; display: block; }
+  .line .nm { font-weight: 600; font-size: .9rem; letter-spacing: -0.01em; }
+  .line .pr { color: var(--muted); font-size: .82rem; margin-top: 2px; }
+  .qty { display: flex; align-items: center; gap: 4px; margin-top: 8px; }
+  .qty button { width: 26px; height: 26px; border-radius: 8px; border: 1px solid var(--line); font-size: 15px; line-height: 1; }
+  .qty button:hover { background: rgba(255,255,255,.08); }
+  .qty span { min-width: 22px; text-align: center; font-size: .86rem; font-weight: 600; }
+  .line .rm { color: var(--muted); font-size: .78rem; text-decoration: underline; align-self: start; }
+  .line .rm:hover { color: var(--fg); }
+  .line .tot { font-weight: 700; font-size: .92rem; text-align: right; }
+  .drawer-foot { padding: 16px 20px max(20px, env(safe-area-inset-bottom)); border-top: 1px solid var(--line); }
+  .sub { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 14px; }
+  .sub span { color: var(--muted); font-size: .9rem; }
+  .sub strong { font-size: 1.3rem; letter-spacing: -0.03em; }
+  .pay {
+    width: 100%; padding: 15px; border-radius: 14px; background: var(--fg); color: #0d0d0d; font-weight: 700; font-size: .98rem;
+    display: flex; align-items: center; justify-content: center; gap: 10px; transition: transform .15s ease, opacity .2s ease;
+  }
+  .pay:active:not(:disabled) { transform: scale(.98); }
+  .pay:disabled { opacity: .35; cursor: not-allowed; }
+  .pay svg { width: 22px; height: 22px; }
+  .fine { text-align: center; color: var(--muted); font-size: .76rem; margin-top: 10px; }
+
+  /* ---------- Pear Pay modal ---------- */
+  .modal { position: fixed; inset: 0; z-index: 30; display: grid; place-items: center; padding: 16px; background: rgba(0,0,0,.72); opacity: 0; visibility: hidden; transition: opacity .25s ease, visibility 0s linear .25s; }
+  .modal.on { opacity: 1; visibility: visible; transition: opacity .25s ease, visibility 0s; }
+  .sheet { width: min(400px, 100%); max-height: 100%; overflow-y: auto; background: #fff; color: #161616; border-radius: 22px; padding: 22px; transform: translateY(14px) scale(.98); transition: transform .3s ease; }
+  .modal.on .sheet { transform: none; }
+  .sheet-head { display: flex; align-items: center; gap: 10px; margin-bottom: 18px; }
+  .sheet-head svg { width: 30px; height: 30px; }
+  .sheet-head b { font-size: 1.15rem; letter-spacing: -0.03em; }
+  .test { margin-left: auto; font-size: 10px; font-weight: 800; letter-spacing: .08em; background: #fff3c4; color: #7a5a00; padding: 4px 8px; border-radius: 6px; }
+  .amt { color: #666; font-size: .85rem; }
+  .amt strong { display: block; color: #161616; font-size: 1.9rem; letter-spacing: -0.04em; margin-top: 2px; }
+  .field { margin-top: 12px; }
+  .field label { display: block; font-size: .72rem; font-weight: 600; color: #777; margin-bottom: 5px; text-transform: uppercase; letter-spacing: .05em; }
+  .field input { width: 100%; padding: 12px 13px; border: 1px solid #ddd; border-radius: 10px; background: #f6f6f6; color: #161616; font: inherit; font-size: .95rem; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .note { margin-top: 12px; font-size: .78rem; color: #6a6a6a; line-height: 1.45; }
+  .go { width: 100%; margin-top: 16px; padding: 15px; border-radius: 12px; background: #1f9d55; color: #fff; font-weight: 700; font-size: 1rem; }
+  .go:hover { background: #188a49; }
+  .go.ghost { background: #eee; color: #161616; margin-top: 10px; }
+  .center { text-align: center; padding: 18px 0 6px; }
+  .spin { width: 42px; height: 42px; border-radius: 50%; border: 4px solid #e6e6e6; border-top-color: #1f9d55; margin: 14px auto 16px; animation: spin .8s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .ok { width: 64px; height: 64px; margin: 6px auto 14px; }
+  .ok circle { stroke: #1f9d55; stroke-width: 4; fill: none; stroke-dasharray: 190; stroke-dashoffset: 190; animation: draw .6s ease forwards; }
+  .ok path { stroke: #1f9d55; stroke-width: 5; fill: none; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 50; stroke-dashoffset: 50; animation: draw .4s .5s ease forwards; }
+  @keyframes draw { to { stroke-dashoffset: 0; } }
+  .center h4 { font-size: 1.2rem; letter-spacing: -0.02em; }
+  .center p { color: #666; font-size: .86rem; line-height: 1.5; margin-top: 6px; }
+  .order { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-weight: 700; color: #161616; }
+
+  /* ---------- Vector animations ---------- */
+  .art svg .l, .mini svg .l { fill: none; stroke: #f3f3f3; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+  .art svg .faint, .mini svg .faint { opacity: .3; }
+  .art svg .acc, .mini svg .acc { stroke: var(--accent); }
+  .art svg .accf, .mini svg .accf { fill: var(--accent); stroke: none; }
+  .art svg .teeth, .mini svg .teeth { fill: none; stroke: #f3f3f3; stroke-width: 9; stroke-dasharray: 6 2.5; stroke-linecap: butt; }
+  .art svg .dash { fill: none; stroke: var(--accent); stroke-width: 2; stroke-dasharray: 5 5; animation: dash 1.2s linear infinite; }
+  .mini .hide { display: none; }
+  .fx { transform-box: fill-box; transform-origin: center; }
+  .mv { animation: mv 4.4s ease-in-out infinite; }
+  .mv2 { animation: mv 4.4s ease-in-out infinite; animation-delay: .25s; }
+  @keyframes mv { 0%, 14% { transform: translateX(0); } 52%, 78% { transform: translateX(var(--d, 10px)); } 100% { transform: translateX(0); } }
+  @keyframes dash { to { stroke-dashoffset: -20; } }
+  .slidein { animation: slidein 4.4s ease-in-out infinite; }
+  @keyframes slidein { 0% { transform: translate(-14px, 12px); opacity: 0; } 35%, 82% { transform: none; opacity: 1; } 100% { transform: translate(-14px, 12px); opacity: 0; } }
+  .rise { animation: rise 4.4s ease-in-out infinite; }
+  @keyframes rise { 0% { transform: translateY(14px); opacity: 0; } 35%, 82% { transform: none; opacity: 1; } 100% { transform: translateY(14px); opacity: 0; } }
+  .ring { animation: ring 2.2s ease-out infinite; fill: none; stroke: var(--accent); stroke-width: 2; }
+  @keyframes ring { 0% { transform: scale(.5); opacity: .9; } 100% { transform: scale(1.7); opacity: 0; } }
+  .blink { animation: blink 2.2s ease-in-out infinite; }
+  @keyframes blink { 0%, 100% { opacity: .35; } 50% { opacity: 1; } }
 
   @media (prefers-reduced-motion: reduce) {
-    * { transition-duration: 0.01ms !important; }
+    *, *::before, *::after { animation: none !important; transition-duration: .01ms !important; }
   }
 </style>
 </head>
 <body>
 
-  <main id="home" class="view active">
+<!-- ============ HOME ============ -->
+<main id="home" class="view active" data-route="">
+  <div class="home-inner">
     <h1 class="title">realaurastore.online</h1>
-
-    <nav class="icons show" id="icons" aria-label="Links">
-      <a class="icon-btn" href="#store" aria-label="Store">
+    <nav class="icons" aria-label="Links">
+      <a class="icon-btn" href="#store" aria-label="Store" data-track="Store click">
         <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><g clip-path="url(#cart-clip)"><path d="M22.713 4.077C22.4317 3.73944 22.0796 3.46795 21.6815 3.28182C21.2835 3.09568 20.8494 2.99946 20.41 3H4.242L4.2 2.649C4.11405 1.91942 3.76338 1.24673 3.21449 0.758478C2.6656 0.270223 1.95663 0.000341793 1.222 0L1 0C0.734784 0 0.48043 0.105357 0.292893 0.292893C0.105357 0.48043 0 0.734784 0 1C0 1.26522 0.105357 1.51957 0.292893 1.70711C0.48043 1.89464 0.734784 2 1 2H1.222C1.46693 2.00003 1.70334 2.08996 1.88637 2.25272C2.06941 2.41547 2.18634 2.63975 2.215 2.883L3.591 14.583C3.73385 15.7998 4.31848 16.9218 5.23391 17.736C6.14934 18.5502 7.33185 19 8.557 19H19C19.2652 19 19.5196 18.8946 19.7071 18.7071C19.8946 18.5196 20 18.2652 20 18C20 17.7348 19.8946 17.4804 19.7071 17.2929C19.5196 17.1054 19.2652 17 19 17H8.557C7.93806 16.9983 7.3348 16.8051 6.82994 16.4471C6.32507 16.089 5.94331 15.5835 5.737 15H17.657C18.8293 15.0001 19.9643 14.5882 20.8638 13.8364C21.7633 13.0846 22.37 12.0407 22.578 10.887L23.363 6.533C23.4414 6.10101 23.4237 5.65707 23.3114 5.23264C23.1991 4.80821 22.9948 4.41368 22.713 4.077Z" fill="#fff"/><path d="M6.99994 24.0005C8.1045 24.0005 8.99993 23.1051 8.99993 22.0005C8.99993 20.8959 8.1045 20.0005 6.99994 20.0005C5.89537 20.0005 4.99994 20.8959 4.99994 22.0005C4.99994 23.1051 5.89537 24.0005 6.99994 24.0005Z" fill="#fff"/><path d="M17 24.0005C18.1046 24.0005 19 23.1051 19 22.0005C19 20.8959 18.1046 20.0005 17 20.0005C15.8954 20.0005 15 20.8959 15 22.0005C15 23.1051 15.8954 24.0005 17 24.0005Z" fill="#fff"/></g><defs><clipPath id="cart-clip"><rect width="24" height="24" fill="#fff"/></clipPath></defs></svg>
       </a>
-      <a class="icon-btn" href="https://discord.gg/KHJztJ9a8A" target="_blank" rel="noopener noreferrer" aria-label="Discord">
+      <a class="icon-btn" href="https://discord.gg/KHJztJ9a8A" target="_blank" rel="noopener noreferrer" aria-label="Discord" data-track="Discord click">
         <svg viewBox="0 0 24 24" fill="#ffffff" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M19.3034 5.33716C17.9344 4.71103 16.4805 4.2547 14.9629 4C14.7719 4.32899 14.5596 4.77471 14.411 5.12492C12.7969 4.89144 11.1944 4.89144 9.60255 5.12492C9.45397 4.77471 9.2311 4.32899 9.05068 4C7.52251 4.2547 6.06861 4.71103 4.70915 5.33716C1.96053 9.39111 1.21766 13.3495 1.5891 17.2549C3.41443 18.5815 5.17612 19.388 6.90701 19.9187C7.33151 19.3456 7.71356 18.73 8.04255 18.0827C7.41641 17.8492 6.82211 17.5627 6.24904 17.2231C6.39762 17.117 6.5462 17.0003 6.68416 16.8835C10.1438 18.4648 13.8911 18.4648 17.3082 16.8835C17.4568 17.0003 17.5948 17.117 17.7434 17.2231C17.1703 17.5627 16.576 17.8492 15.9499 18.0827C16.2789 18.73 16.6609 19.3456 17.0854 19.9187C18.8152 19.388 20.5875 18.5815 22.4033 17.2549C22.8596 12.7341 21.6806 8.80747 19.3034 5.33716ZM8.5201 14.8459C7.48007 14.8459 6.63107 13.9014 6.63107 12.7447C6.63107 11.5879 7.45884 10.6434 8.5201 10.6434C9.57071 10.6434 10.4303 11.5879 10.4091 12.7447C10.4091 13.9014 9.57071 14.8459 8.5201 14.8459ZM15.4936 14.8459C14.4535 14.8459 13.6034 13.9014 13.6034 12.7447C13.6034 11.5879 14.4323 10.6434 15.4936 10.6434C16.5442 10.6434 17.4038 11.5879 17.3825 12.7447C17.3825 13.9014 16.5548 14.8459 15.4936 14.8459Z"/></svg>
       </a>
     </nav>
-  </main>
+  </div>
+</main>
 
-  <section id="store" class="view" aria-label="Store">
-    <a class="back" href="#" aria-label="Back">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
-    </a>
-    <p class="soon">coming soon</p>
-  </section>
+<!-- ============ STORE ============ -->
+<section id="store" class="view" data-route="store" aria-label="Store">
+  <header class="bar">
+    <a class="round" href="#" aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a>
+    <h2>store</h2>
+    <button class="round" id="cartBtn" aria-label="Open cart">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2 3h3l2.4 11.2a2 2 0 0 0 2 1.6h8.2a2 2 0 0 0 2-1.6L21 7H6"/></svg>
+      <span class="count" id="cartCount">0</span>
+    </button>
+  </header>
+  <p class="intro">Demo store. Checkout runs in Pear Pay test mode.</p>
+  <div class="grid" id="grid"></div>
+</section>
 
+<!-- ============ ABOUT + FAQ ============ -->
+<section id="about" class="view" data-route="about" aria-label="About and FAQ">
+  <header class="bar">
+    <a class="round" href="#" aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a>
+    <h2>about &amp; faq</h2><span></span>
+  </header>
+  <div class="page-body">
+    <h1>About</h1>
+    <p>realaurastore is a demo storefront. The products are parody listings, nothing here is a real medical service or product, and nothing ships.</p>
+    <h3>Is any of this real?</h3>
+    <p>No. Prices are made up to look realistic, and the checkout is a test.</p>
+    <h3>Can I actually buy surgery here?</h3>
+    <p>No. If you are curious about any real procedure, talk to a licensed surgeon or orthodontist.</p>
+    <h3>What is Pear Pay?</h3>
+    <p>A pretend payment provider in test mode. It "charges" a built-in fake test card. Nothing is sent anywhere and no real money moves. Never type a real card number into any demo.</p>
+    <h3>Where do I get updates?</h3>
+    <p>Join the Discord from the home page.</p>
+  </div>
+</section>
+
+<!-- ============ TERMS ============ -->
+<section id="terms" class="view" data-route="terms" aria-label="Terms">
+  <header class="bar">
+    <a class="round" href="#" aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a>
+    <h2>terms</h2><span></span>
+  </header>
+  <div class="page-body">
+    <h1>Terms</h1>
+    <p>Placeholder terms for a demo site. By using realaurastore.online you agree that no goods or services are sold, no orders are fulfilled, and all listings are for entertainment only. Nothing on this site is medical advice. Replace this page with real terms before taking real payments.</p>
+  </div>
+</section>
+
+<!-- ============ REFUNDS ============ -->
+<section id="refunds" class="view" data-route="refunds" aria-label="Refunds">
+  <header class="bar">
+    <a class="round" href="#" aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a>
+    <h2>refunds</h2><span></span>
+  </header>
+  <div class="page-body">
+    <h1>Refunds</h1>
+    <p>Test checkouts never charge a real card, so there is nothing to refund. Replace this page with your real refund policy before taking real payments.</p>
+  </div>
+</section>
+
+<template id="footTpl">
+  <footer class="foot">
+    <a href="#about">About &amp; FAQ</a>
+    <a href="#terms">Terms</a>
+    <a href="#refunds">Refunds</a>
+  </footer>
+</template>
+
+<!-- ============ CART DRAWER ============ -->
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" role="dialog" aria-label="Cart" aria-hidden="true">
+  <div class="drawer-head">
+    <h2>Your cart</h2>
+    <button class="round" id="closeCart" aria-label="Close cart"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </div>
+  <div class="drawer-body" id="cartItems"></div>
+  <div class="drawer-foot">
+    <div class="sub"><span>Subtotal</span><strong id="subtotal">$0</strong></div>
+    <button class="pay" id="payBtn" disabled>
+      <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 9c-2.2-2-6-1-6.8 2.6C8 16 7 20 10 24c1.8 2.4 4 2.6 6 1.4 2 1.200 4.200 1 6-1.400 3-4 2-8 .8-12.400C22 8 18.200 7 16 9z" fill="#2a8f4a"/><path d="M16 9c0-2 1-4 3.500-5" stroke="#0d0d0d" stroke-width="2" fill="none" stroke-linecap="round"/><ellipse cx="21" cy="5.200" rx="3" ry="1.700" transform="rotate(-25 21 5.200)" fill="#2a8f4a"/></svg>
+      Pay with Pear Pay
+    </button>
+    <p class="fine">Test mode. No real charge.</p>
+  </div>
+</aside>
+
+<!-- ============ PEAR PAY (TEST) ============ -->
+<div class="modal" id="modal" aria-hidden="true">
+  <div class="sheet" role="dialog" aria-modal="true" aria-label="Pear Pay test checkout" id="sheet"></div>
+</div>
+
+<script src="products.js"></script>
 <script>
-  (function () {
-    var home = document.getElementById('home');
-    var store = document.getElementById('store');
-    function route() {
-      var isStore = location.hash === '#store';
-      store.classList.toggle('active', isStore);
-      home.classList.toggle('active', !isStore);
+(function () {
+  "use strict";
+
+  /* ---------- helpers ---------- */
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var money = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 });
+  var PRODUCTS = (window.PRODUCTS || []);
+  var byId = {};
+  PRODUCTS.forEach(function (p) { byId[p.id] = p; });
+
+  function esc(s) { var d = document.createElement("div"); d.textContent = String(s == null ? "" : s); return d.innerHTML; }
+  function track(name, data) {
+    try { if (window.va) window.va("event", data ? { name: name, data: data } : { name: name }); } catch (e) {}
+  }
+
+  /* ---------- vector animations ---------- */
+  var ART = {
+    bimax:
+      '<svg viewBox="0 0 200 150" aria-hidden="true">' +
+      '<path class="l" d="M58 84C48 46 82 24 114 28c26 3 38 20 37 40l7 16 10 10-10 4"/>' +
+      '<circle class="l" cx="128" cy="62" r="9"/>' +
+      '<g class="mv2" style="--d:14px">' +
+        '<path class="l" d="M72 94l4 34q4 14 22 14h54q16-2 16-18l-4-6"/>' +
+        '<line class="teeth" x1="104" y1="119" x2="160" y2="119"/>' +
+        '<path class="dash" d="M84 98l4 30"/>' +
+      '</g>' +
+      '<g class="mv" style="--d:8px">' +
+        '<path class="l" d="M98 90l60 8-2 8H100z"/>' +
+        '<line class="teeth" x1="104" y1="111" x2="154" y2="111"/>' +
+      '</g>' +
+      '<path class="dash" d="M96 88h66"/>' +
+      '</svg>',
+
+    orbital:
+      '<svg viewBox="0 0 200 150" aria-hidden="true">' +
+      '<ellipse class="l faint" cx="100" cy="78" rx="52" ry="62"/>' +
+      '<path class="l faint" d="M100 66v34"/>' +
+      '<path class="l faint" d="M88 108q12 8 24 0"/>' +
+      '<rect class="dash" x="38" y="52" width="38" height="36" rx="11"/>' +
+      '<rect class="dash" x="124" y="52" width="38" height="36" rx="11"/>' +
+      '<g class="mv" style="--d:11px"><rect class="l" x="38" y="52" width="38" height="36" rx="11"/><circle cx="57" cy="70" r="6" fill="#f3f3f3"/></g>' +
+      '<g class="mv" style="--d:-11px"><rect class="l" x="124" y="52" width="38" height="36" rx="11"/><circle cx="143" cy="70" r="6" fill="#f3f3f3"/></g>' +
+            '</svg>',
+
+    herbst:
+      '<svg viewBox="0 0 200 150" aria-hidden="true">' +
+      '<path class="l faint" d="M34 50q66-14 132 0"/>' +
+      '<line class="teeth" x1="42" y1="62" x2="158" y2="62"/>' +
+      '<g class="mv" style="--d:14px">' +
+        '<path class="l faint" d="M34 100q66 14 132 0"/>' +
+        '<line class="teeth" x1="42" y1="86" x2="158" y2="86"/>' +
+        '<rect class="accf" x="94" y="73" width="46" height="4" rx="2"/>' +
+        '<circle class="accf" cx="140" cy="75" r="4.500"/>' +
+        '<line class="l acc" x1="140" y1="76" x2="140" y2="82"/>' +
+      '</g>' +
+      '<rect class="l" x="52" y="71" width="58" height="8" rx="4" style="fill:#0f0f0f"/>' +
+      '<circle class="accf" cx="52" cy="75" r="4"/>' +
+      '<line class="l acc" x1="52" y1="75" x2="52" y2="68"/>' +
+      '</svg>',
+
+    gonial:
+      '<svg viewBox="0 0 200 150" aria-hidden="true">' +
+      '<circle class="l" cx="62" cy="30" r="6"/>' +
+      '<path class="l" d="M62 36l4 62q2 20 22 20h60q24-2 32-28"/>' +
+      '<path class="l faint" d="M36 96q2 36 50 36h64" stroke-dasharray="4 5"/>' +
+      '<g class="slidein"><path class="accf" d="M56 90q-2 32 30 36l14 0v-9q-26 0-32-26z"/></g>' +
+      '<circle class="ring fx" cx="72" cy="110" r="16"/>' +
+      '</svg>',
+
+    infraorbital:
+      '<svg viewBox="0 0 200 150" aria-hidden="true">' +
+      '<path class="l" d="M42 62Q100 20 158 62Q100 98 42 62z"/>' +
+      '<circle class="l" cx="100" cy="61" r="14"/>' +
+      '<circle cx="100" cy="61" r="5.500" fill="#f3f3f3"/>' +
+      '<path class="l faint" d="M38 84Q100 134 162 84"/>' +
+      '<g class="rise"><path class="accf" d="M54 96Q100 126 146 96Q100 112 54 96z"/></g>' +
+      '<circle class="ring fx" cx="100" cy="110" r="14"/>' +
+      '</svg>',
+
+    generic:
+      '<svg viewBox="0 0 200 150" aria-hidden="true"><circle class="l" cx="100" cy="75" r="30"/><circle class="ring fx" cx="100" cy="75" r="30"/></svg>'
+  };
+  function art(key) { return ART[key] || ART.generic; }
+
+  /* ---------- cart state ---------- */
+  var cart = {};
+  try { cart = JSON.parse(localStorage.getItem("ras_cart") || "{}") || {}; } catch (e) { cart = {}; }
+  Object.keys(cart).forEach(function (id) { if (!byId[id] || byId[id].soldOut || !(cart[id] > 0)) delete cart[id]; });
+
+  function save() { try { localStorage.setItem("ras_cart", JSON.stringify(cart)); } catch (e) {} }
+  function maxQty(p) { return typeof p.stock === "number" ? Math.max(0, p.stock) : 9; }
+  function count() { return Object.keys(cart).reduce(function (n, id) { return n + cart[id]; }, 0); }
+  function total() { return Object.keys(cart).reduce(function (n, id) { return n + cart[id] * byId[id].price; }, 0); }
+
+  /* ---------- render store ---------- */
+  var grid = $("#grid");
+  function badgesFor(p) {
+    var out = "";
+    if (p.soldOut) return '<span class="badge sold">Sold out</span>';
+    if (p.was && p.was > p.price) out += '<span class="badge">-' + Math.round((1 - p.price / p.was) * 100) + '%</span>';
+    if (p.tag) {
+      var t = p.tag;
+      if (typeof p.stock === "number" && p.stock <= 5) t += " · " + p.stock + " left";
+      out += '<span class="badge limited">' + esc(t) + '</span>';
+    } else if (typeof p.stock === "number" && p.stock <= 5) {
+      out += '<span class="badge limited">' + p.stock + ' left</span>';
     }
-    window.addEventListener('hashchange', route);
-    route();
-  })();
+    return out;
+  }
+  function renderGrid() {
+    grid.innerHTML = PRODUCTS.map(function (p) {
+      var priceHtml = '<span class="now">' + money.format(p.price) + '</span>' + (p.was ? '<s>' + money.format(p.was) + '</s>' : "");
+      return '<article class="card' + (p.soldOut ? " out" : "") + '">' +
+        '<div class="art">' + art(p.art) + '<div class="badges">' + badgesFor(p) + '</div></div>' +
+        '<div class="info"><h3>' + esc(p.name) + '</h3><p class="desc">' + esc(p.desc) + '</p>' +
+        '<div class="row"><div class="price">' + priceHtml + '</div>' +
+        '<button class="add" data-id="' + esc(p.id) + '"' + (p.soldOut ? " disabled" : "") + '>' + (p.soldOut ? "Sold out" : "Add to cart") + '</button></div></div></article>';
+    }).join("");
+  }
+
+  grid.addEventListener("click", function (e) {
+    var btn = e.target.closest(".add");
+    if (!btn || btn.disabled) return;
+    var p = byId[btn.getAttribute("data-id")];
+    if (!p) return;
+    var have = cart[p.id] || 0;
+    if (have >= maxQty(p)) { btn.textContent = "Max in cart"; setTimeout(function () { btn.textContent = "Add to cart"; }, 1200); return; }
+    cart[p.id] = have + 1;
+    save(); updateCart(true);
+    track("Add to cart", { product: p.name, price: p.price });
+    btn.classList.add("done"); btn.textContent = "Added ✓";
+    setTimeout(function () { btn.classList.remove("done"); btn.textContent = "Add to cart"; }, 1100);
+  });
+
+  /* ---------- cart UI ---------- */
+  var cartCount = $("#cartCount"), cartItems = $("#cartItems"), subtotal = $("#subtotal"), payBtn = $("#payBtn");
+  function updateCart(bump) {
+    var n = count();
+    cartCount.textContent = n;
+    cartCount.classList.toggle("has", n > 0);
+    if (bump) { cartCount.classList.remove("bump"); void cartCount.offsetWidth; cartCount.classList.add("bump"); }
+    var ids = Object.keys(cart);
+    if (!ids.length) {
+      cartItems.innerHTML = '<p class="empty">Your cart is empty.</p>';
+    } else {
+      cartItems.innerHTML = ids.map(function (id) {
+        var p = byId[id], q = cart[id];
+        return '<div class="line" data-id="' + esc(id) + '">' +
+          '<div class="mini">' + art(p.art).replace(/class="(ring|dash)[^"]*"/g, 'class="hide"').replace(/class="(mv2?|slidein|rise)"/g, 'class=""') + '</div>' +
+          '<div><div class="nm">' + esc(p.name) + '</div><div class="pr">' + money.format(p.price) + ' each</div>' +
+          '<div class="qty"><button data-a="dec" aria-label="Decrease">−</button><span>' + q + '</span><button data-a="inc" aria-label="Increase">+</button></div></div>' +
+          '<div><div class="tot">' + money.format(p.price * q) + '</div><button class="rm" data-a="rm">Remove</button></div></div>';
+      }).join("");
+    }
+    subtotal.textContent = money.format(total());
+    payBtn.disabled = n === 0;
+  }
+  cartItems.addEventListener("click", function (e) {
+    var b = e.target.closest("button[data-a]");
+    if (!b) return;
+    var id = b.closest(".line").getAttribute("data-id"), p = byId[id], a = b.getAttribute("data-a");
+    if (a === "inc" && cart[id] < maxQty(p)) cart[id]++;
+    else if (a === "dec") { cart[id]--; if (cart[id] <= 0) delete cart[id]; }
+    else if (a === "rm") delete cart[id];
+    save(); updateCart(false);
+  });
+
+  var drawer = $("#drawer"), scrim = $("#scrim");
+  function openCart() {
+    drawer.classList.add("on"); scrim.classList.add("on"); drawer.setAttribute("aria-hidden", "false");
+    $("#closeCart").focus();
+    track("Open cart", { items: count() });
+  }
+  function closeCart() { drawer.classList.remove("on"); scrim.classList.remove("on"); drawer.setAttribute("aria-hidden", "true"); }
+  $("#cartBtn").addEventListener("click", openCart);
+  $("#closeCart").addEventListener("click", closeCart);
+  scrim.addEventListener("click", closeCart);
+
+  /* ---------- Pear Pay (test mode only) ---------- */
+  var modal = $("#modal"), sheet = $("#sheet");
+  var PEAR = '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 9c-2.2-2-6-1-6.8 2.6C8 16 7 20 10 24c1.8 2.4 4 2.6 6 1.4 2 1.2 4.2 1 6-1.4 3-4 2-8 .8-12.4C22 8 18.2 7 16 9z" fill="#2a8f4a"/><path d="M16 9c0-2 1-4 3.5-5" stroke="#1b6b34" stroke-width="2" fill="none" stroke-linecap="round"/><ellipse cx="21" cy="5.2" rx="3" ry="1.7" transform="rotate(-25 21 5.2)" fill="#43b866"/></svg>';
+  var head = '<div class="sheet-head">' + PEAR + '<b>Pear Pay</b><span class="test">TEST MODE</span></div>';
+  var orderTotal = 0;
+
+  function showForm() {
+    orderTotal = total();
+    sheet.innerHTML = head +
+      '<div class="amt">Pay realaurastore<strong>' + money.format(orderTotal) + '</strong></div>' +
+      '<div class="field"><label>Test card number</label><input value="4242 4242 4242 4242" readonly aria-readonly="true"></div>' +
+      '<div class="two"><div class="field"><label>Expiry</label><input value="12 / 30" readonly></div><div class="field"><label>CVC</label><input value="123" readonly></div></div>' +
+      '<div class="field"><label>Name on card</label><input value="Test Customer" readonly></div>' +
+      '<p class="note">This is a fake test card. Nothing real is charged and no card data is sent anywhere.</p>' +
+      '<button class="go" id="goPay">Pay ' + money.format(orderTotal) + '</button>' +
+      '<button class="go ghost" id="goCancel">Cancel</button>';
+    $("#goPay").addEventListener("click", processing);
+    $("#goCancel").addEventListener("click", closeModal);
+    $("#goPay").focus();
+  }
+  function processing() {
+    sheet.innerHTML = head + '<div class="center"><div class="spin"></div><h4>Charging test card</h4><p>•••• 4242</p></div>';
+    setTimeout(done, 1800);
+  }
+  function done() {
+    var order = "RA-" + Math.random().toString(36).slice(2, 8).toUpperCase();
+    track("Test checkout complete", { total: orderTotal, items: count() });
+    cart = {}; save(); updateCart(false);
+    sheet.innerHTML = head + '<div class="center">' +
+      '<svg class="ok" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29"/><path d="M19 33l9 9 17-19"/></svg>' +
+      '<h4>Payment successful</h4>' +
+      '<p>Order <span class="order">' + order + '</span><br>Test charge of ' + money.format(orderTotal) + ' on card •••• 4242.<br>No real money moved and nothing will ship.</p></div>' +
+      '<button class="go" id="goClose">Done</button>';
+    $("#goClose").addEventListener("click", closeModal);
+    $("#goClose").focus();
+  }
+  function openModal() {
+    if (!count()) return;
+    track("Start checkout", { total: total(), items: count() });
+    showForm();
+    modal.classList.add("on"); modal.setAttribute("aria-hidden", "false");
+  }
+  function closeModal() { modal.classList.remove("on"); modal.setAttribute("aria-hidden", "true"); if (!count()) closeCart(); }
+  payBtn.addEventListener("click", openModal);
+  modal.addEventListener("click", function (e) { if (e.target === modal) closeModal(); });
+
+  document.addEventListener("keydown", function (e) {
+    if (e.key !== "Escape") return;
+    if (modal.classList.contains("on")) closeModal(); else closeCart();
+  });
+
+  /* ---------- routing ---------- */
+  var views = Array.prototype.slice.call(document.querySelectorAll(".view"));
+  var tpl = $("#footTpl");
+  views.forEach(function (v) { v.appendChild(tpl.content.cloneNode(true)); });
+
+  var lastRoute = null;
+  function route() {
+    var r = location.hash.replace("#", "");
+    if (!views.some(function (v) { return v.getAttribute("data-route") === r; })) r = "";
+    views.forEach(function (v) {
+      var on = v.getAttribute("data-route") === r;
+      v.classList.toggle("active", on);
+      if (on) v.scrollTop = 0;
+    });
+    if (r !== "store") closeCart();
+    if (r !== lastRoute) { track("View", { page: r || "home" }); lastRoute = r; }
+  }
+  window.addEventListener("hashchange", route);
+
+  /* ---------- link click tracking (Store / Discord) ---------- */
+  document.addEventListener("click", function (e) {
+    var a = e.target.closest("[data-track]");
+    if (a) track(a.getAttribute("data-track"));
+  });
+
+  renderGrid();
+  updateCart(false);
+  route();
+})();
 </script>
 </body>
 </html>
