@@ -1,56 +1,110 @@
 /*
-  realaurastore.online: product list.
-  To add a product, copy one object below and edit it. That's it.
+  realaurastore.online: store data. Edit this file, nothing else.
+
+  ───────── STORE SETTINGS ─────────
+  shipping        flat shipping cost in USD
+  freeShippingAt  cart total (after discounts) that unlocks free shipping
+  codes           discount codes. Use ONE of: percent, amount, freeShipping
+  sampleReviews   true = the popup says "Sample reviews". Set to false ONLY once
+                  every review below is a real one from a real customer.
+                  (Fake reviews on a store that takes real money are against the
+                  law in the US and against payment-provider rules.)
+
+  ───────── PRODUCTS ─────────
+  To add a product, copy one block and edit it.
 
   id        unique slug (letters, numbers, dashes)
   name      shown on the card
-  desc      one short line under the name
-  price     number in USD (no symbols)
-  was       optional old price, shows a strikethrough and an automatic "-N%" badge
-  tag       optional badge text, e.g. "Limited" or "New"
-  stock     optional number left, caps the cart quantity and shows "N left" when 5 or fewer
-  soldOut   optional true, disables Add to cart
-  art       which vector animation to show: bimax | orbital | herbst | gonial | infraorbital
+  desc      one short line on the card
+  long      longer text in the popup (optional)
+  price     number in USD
+  was       optional old price: shows a strikethrough and an automatic "-N%" badge
+  stock     number you actually have. Caps the cart quantity.
+            At 5 or fewer the card shows "Only N left". At 0 it shows "Sold out".
+  tag       optional badge text, e.g. "New"
+  img       photo path (square photos look best), put files in /images
+  reviews   optional list of { name, stars (1-5), text }
 */
+
+window.STORE = {
+  shipping: 4.99,
+  freeShippingAt: 25,
+  sampleReviews: true,
+  codes: {
+    AURA10:   { percent: 10,        label: "10% off" },
+    WELCOME5: { amount: 5,          label: "$5 off" },
+    FREESHIP: { freeShipping: true, label: "Free shipping" }
+  }
+};
+
 window.PRODUCTS = [
   {
-    id: "bimaxillary-surgery",
-    name: "Bimaxillary surgery",
-    desc: "Double-jaw advancement (Le Fort I + BSSO).",
-    price: 38500,
-    was: 45000,
-    art: "bimax"
+    id: "rat-costume",
+    name: "Rat costume",
+    desc: "Inflatable rat suit. Fan included.",
+    long: "Full-body inflatable rat costume. Plug in the fan and you are a rat. One size fits most adults.",
+    price: 34.99,
+    stock: 4,
+    img: "images/rat-costume.webp",
+    reviews: [
+      { name: "kai_",   stars: 5, text: "became a rat" },
+      { name: "mo",     stars: 4, text: "fan loud" },
+      { name: "jules",  stars: 5, text: "10/10" }
+    ]
   },
   {
-    id: "orbital-box-osteotomy",
-    name: "Orbital box osteotomy",
-    desc: "Full orbit repositioning, both sides.",
-    price: 32000,
-    tag: "Limited",
+    id: "nacho-cheese-doritos",
+    name: "Nacho cheese Doritos",
+    desc: "1.75 oz bag. Crunchy.",
+    long: "Classic nacho cheese tortilla chips, single 1.75 oz bag.",
+    price: 1.99,
+    stock: 24,
+    img: "images/doritos-nacho.webp",
+    reviews: [
+      { name: "dre",  stars: 5, text: "good" },
+      { name: "ana",  stars: 5, text: "chips" },
+      { name: "t.",   stars: 4, text: "ok" }
+    ]
+  },
+  {
+    id: "aa-batteries-2pack",
+    name: "AA batteries, 2 pack",
+    desc: "Two AAs. They work.",
+    long: "Two alkaline AA batteries. Exactly what it says.",
+    price: 2.99,
+    stock: 12,
+    img: "images/duracell-aa-2pack.webp",
+    reviews: [
+      { name: "sam",  stars: 5, text: "powered" },
+      { name: "rj",   stars: 4, text: "fine" }
+    ]
+  },
+  {
+    id: "skittles-3pack",
+    name: "Skittles, 3 pack",
+    desc: "Three Skittles. Green, blue, pink.",
+    long: "Three individual Skittles, one green, one blue, one pink. Not a bag. Three.",
+    price: 0.99,
     stock: 3,
-    art: "orbital"
+    img: "images/skittles-3pack.webp",
+    reviews: [
+      { name: "lio",   stars: 3, text: "only 3" },
+      { name: "wren",  stars: 5, text: "tasted" },
+      { name: "pax",   stars: 4, text: "w" }
+    ]
   },
   {
-    id: "herbst-appliance",
-    name: "Herbst appliance",
-    desc: "Fixed bite-jumping appliance, 12 month wear.",
-    price: 3200,
-    art: "herbst"
-  },
-  {
-    id: "gonial-angle-implants",
-    name: "Gonial angle implants",
-    desc: "Custom jaw-angle implants, pair.",
-    price: 6800,
-    was: 8000,
-    art: "gonial"
-  },
-  {
-    id: "infraorbital-implants",
-    name: "Infraorbital implants",
-    desc: "Under-eye rim implants, pair.",
-    price: 5400,
-    soldOut: true,
-    art: "infraorbital"
+    id: "raw-honey",
+    name: "Raw honey, 40 oz",
+    desc: "100% pure, raw and unfiltered.",
+    long: "Big 40 oz (2.5 lb) squeeze bottle of raw, unfiltered honey.",
+    price: 13.99,
+    stock: 5,
+    img: "images/nates-raw-honey.webp",
+    reviews: [
+      { name: "bea",   stars: 5, text: "sweet" },
+      { name: "omar",  stars: 5, text: "big" },
+      { name: "zed",   stars: 4, text: "good honey" }
+    ]
   }
 ];
