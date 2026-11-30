@@ -43,13 +43,14 @@ window.PRODUCTS = [
     name: "Rat costume",
     desc: "Inflatable rat suit. Fan included.",
     long: "Full-body inflatable rat costume. Plug in the fan and you are a rat. One size fits most adults.",
+    was: 35.99,
     price: 34.99,
     stock: 4,
     img: "rat-costume.webp",
     reviews: [
-      { name: "kai_",   stars: 5, text: "became a rat" },
-      { name: "mo",     stars: 4, text: "fan loud" },
-      { name: "jules",  stars: 5, text: "10/10" }
+      { name: "rat",   stars: 5, text: "became a rat" },
+      { name: "kayter",     stars: 4, text: "fan loud" },
+      { name: "vtaly",  stars: 5, text: "used this on omegle" }
     ]
   },
   {
@@ -61,36 +62,37 @@ window.PRODUCTS = [
     stock: 24,
     img: "doritos-nacho.webp",
     reviews: [
-      { name: "dre",  stars: 5, text: "good" },
-      { name: "ana",  stars: 5, text: "chips" },
-      { name: "t.",   stars: 4, text: "ok" }
+      { name: "dr dre",  stars: 5, text: "good" },
+      { name: "captain obvious",  stars: 5, text: "red chips" },
+      { name: "t. didi",   stars: 4, text: "ok" }
     ]
   },
   {
     id: "aa-batteries-2pack",
     name: "AA batteries, 2 pack",
     desc: "Two AAs. They work.",
-    long: "Two alkaline AA batteries. Exactly what it says.",
+    long: "Two alkaline AA batteries.",
     price: 2.99,
     stock: 12,
     img: "duracell-aa-2pack.webp",
     reviews: [
       { name: "sam",  stars: 5, text: "powered" },
-      { name: "rj",   stars: 4, text: "fine" }
+      { name: "rj",   stars: 4, text: "fine until put in water" }
     ]
   },
   {
     id: "skittles-3pack",
     name: "Skittles, 3 pack",
     desc: "Three Skittles. Green, blue, pink.",
-    long: "Three individual Skittles, one green, one blue, one pink. Not a bag. Three.",
-    price: 0.99,
+    long: "Three individual Skittles.",
+    was: 0.99,
+    price: 0.98,
     stock: 3,
     img: "skittles-3pack.webp",
     reviews: [
-      { name: "lio",   stars: 3, text: "only 3" },
-      { name: "wren",  stars: 5, text: "tasted" },
-      { name: "pax",   stars: 4, text: "w" }
+      { name: "rat",   stars: 3, text: "only 3" },
+      { name: "joe",  stars: 5, text: "tasted ok" },
+      { name: "pax",   stars: 4, text: "yes w" }
     ]
   },
   {
@@ -102,9 +104,9 @@ window.PRODUCTS = [
     stock: 5,
     img: "nates-raw-honey.webp",
     reviews: [
-      { name: "bea",   stars: 5, text: "sweet" },
-      { name: "omar",  stars: 5, text: "big" },
-      { name: "zed",   stars: 4, text: "good honey" }
+      { name: "cookie king",   stars: 5, text: "RAW HONEYYY" },
+      { name: "hii",  stars: 5, text: "big" },
+      { name: "boi",   stars: 4, text: "good honey" }
     ]
   }
 ];
