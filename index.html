@@ -97,7 +97,7 @@
   .hint.h-mc { --tx: 6%; --ty: 100%; }
   .icon-btn:hover .hint, .icon-btn:focus-visible .hint, .hint.show { opacity: 1; transform: translate(0, 0); }
   .title { transition: color .3s ease; }
-  .home-inner:has(.mc-btn:hover) .title, .home-inner:has(.mc-btn:focus-visible) .title { color: #3a3a3a; }
+  .home-inner:has(.mc-btn:hover) .title, .home-inner:has(.mc-btn:focus-visible) .title, .title.dim { color: #3a3a3a; }
   .round { width: 44px; height: 44px; }
   .round svg { width: 20px; height: 20px; }
   :focus-visible { outline: 2px solid var(--fg); outline-offset: 3px; }
@@ -830,9 +830,12 @@
     timer = setTimeout(cycle, 1700);
   }
   function start() {
+    var title = document.querySelector("#home .title");
+    if (title) title.classList.add("dim");       // fade the title while they show
     all(true);                                  // pop all three
     setTimeout(function () {
       all(false);                               // ...for ~0.7s
+      if (title) title.classList.remove("dim");
       if (touch && !reduce) timer = setTimeout(cycle, 600);   // mobile: then rotate
     }, 700 + 350);                              // +350ms so the fade-in finishes
   }
