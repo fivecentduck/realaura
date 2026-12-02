@@ -823,7 +823,11 @@
   var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var timer = null, i = 0;
   function all(on) { hints.forEach(function (h) { h.classList.toggle("show", on); }); }
-  function only(n) { hints.forEach(function (h, k) { h.classList.toggle("show", k === n); }); }
+  function only(n) {
+    hints.forEach(function (h, k) { h.classList.toggle("show", k === n); });
+    var t = document.querySelector("#home .title");   // fade the title while the Minecraft hint is up
+    if (t) t.classList.toggle("dim", n >= 0 && hints[n].classList.contains("h-mc"));
+  }
   function cycle() {
     if (document.hidden || !document.getElementById("home").classList.contains("active")) { only(-1); }
     else { only(i % hints.length); i++; }
