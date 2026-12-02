@@ -913,7 +913,22 @@
     setTimeout(function () { t.remove(); }, 5000);
   }
 
+  // Tilt/shake sensors. iOS asks for permission, and only inside a tap, so this runs from the click itself.
+  var motionPerm = Promise.resolve(false);
+  function askMotion() {
+    var touchish = window.matchMedia("(hover: none) and (pointer: coarse)").matches;
+    var DO = window.DeviceOrientationEvent, DM = window.DeviceMotionEvent;
+    if (!touchish || (!DO && !DM)) return Promise.resolve(false);
+    var reqs = [];
+    if (DO && typeof DO.requestPermission === "function") reqs.push(DO.requestPermission());
+    if (DM && typeof DM.requestPermission === "function") reqs.push(DM.requestPermission());
+    if (!reqs.length) return Promise.resolve(true);
+    return Promise.all(reqs.map(function (p) { return Promise.resolve(p).catch(function () { return "denied"; }); }))
+      .then(function (r) { return r.some(function (x) { return x === "granted"; }); });
+  }
+
   function found() {
+    motionPerm = askMotion();
     toast();
     loadMatter().then(physics).catch(function () {});
   }
@@ -1038,6 +1053,48 @@
       moved = false;
     }, true);
     document.addEventListener("dragstart", function (e) { e.preventDefault(); });
+
+    // phone sensors: tilt steers gravity, shaking jostles everything
+    function startMotion() {
+      var gx = 0, gy = 1, lastShake = 0;
+      var tip = document.querySelector("#eggToast .txt span");
+      if (tip) tip.textContent = "Tilt or shake your phone, or drag things around.";
+      function angle() {
+        if (window.screen && screen.orientation && typeof screen.orientation.angle === "number") return screen.orientation.angle;
+        return window.orientation || 0;
+      }
+      window.addEventListener("deviceorientation", function (e) {
+        if (e.beta == null || e.gamma == null) return;
+        var b = e.beta * Math.PI / 180, g = e.gamma * Math.PI / 180;
+        var dx = Math.cos(b) * Math.sin(g), dy = Math.sin(b);   // gravity in the device's own screen axes
+        var a = ((angle() % 360) + 360) % 360, ux, uy;
+        if (a === 90) { ux = dy; uy = -dx; }
+        else if (a === 270) { ux = -dy; uy = dx; }
+        else if (a === 180) { ux = -dx; uy = -dy; }
+        else { ux = dx; uy = dy; }
+        gx = gx * 0.8 + ux * 0.2; gy = gy * 0.8 + uy * 0.2;     // smooth out sensor jitter
+        engine.gravity.x = gx; engine.gravity.y = gy;
+      });
+      window.addEventListener("devicemotion", function (e) {
+        var a = e.acceleration, m;
+        if (a && a.x != null) m = Math.hypot(a.x, a.y, a.z);
+        else {
+          var ag = e.accelerationIncludingGravity;
+          if (!ag || ag.x == null) return;
+          m = Math.abs(Math.hypot(ag.x, ag.y, ag.z) - 9.81);
+        }
+        var now = performance.now();
+        if (m > 14 && now - lastShake > 90) {
+          lastShake = now;
+          var k = Math.min(m, 50) * 0.35;
+          bodies.forEach(function (b) {
+            Body.setVelocity(b, { x: b.velocity.x + (Math.random() - 0.5) * k, y: b.velocity.y + (Math.random() - 0.5) * k - k * 0.4 });
+            Body.setAngularVelocity(b, b.angularVelocity + (Math.random() - 0.5) * 0.25);
+          });
+        }
+      });
+    }
+    motionPerm.then(function (ok) { if (ok) startMotion(); });
 
     // loop
     var prev = performance.now();
