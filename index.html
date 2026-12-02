@@ -98,6 +98,30 @@
   .icon-btn:hover .hint, .icon-btn:focus-visible .hint, .hint.show { opacity: 1; transform: translate(0, 0); }
   .title { transition: color .3s ease; }
   .home-inner:has(.mc-btn:hover) .title, .home-inner:has(.mc-btn:focus-visible) .title, .title.dim { color: #3a3a3a; }
+
+  /* ---------- Easter egg: toast + physics playground ---------- */
+  .title { touch-action: manipulation; -webkit-user-select: none; user-select: none; }
+  #eggToast {
+    position: fixed; top: max(10px, env(safe-area-inset-top)); left: 50%; z-index: 60;
+    width: min(370px, calc(100vw - 20px)); display: flex; align-items: center; gap: 12px;
+    padding: 12px 14px; border-radius: 24px; color: #fff; pointer-events: none;
+    background: rgba(44,44,46,.72); border: 1px solid rgba(255,255,255,.12);
+    -webkit-backdrop-filter: blur(26px) saturate(180%); backdrop-filter: blur(26px) saturate(180%);
+    box-shadow: 0 12px 40px rgba(0,0,0,.5);
+    transform: translate(-50%, -160%) scale(.96); opacity: 0;
+    transition: transform .65s cubic-bezier(.2,1.25,.3,1), opacity .3s ease;
+  }
+  #eggToast.show { transform: translate(-50%, 0) scale(1); opacity: 1; }
+  #eggToast .ico { flex: none; width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center; font-size: 23px; background: linear-gradient(160deg, #ffd66b, #ff8a4c); }
+  #eggToast .txt { flex: 1; min-width: 0; line-height: 1.25; }
+  #eggToast .txt b { display: block; font-size: .95rem; font-weight: 600; }
+  #eggToast .txt span { display: block; font-size: .85rem; color: rgba(255,255,255,.66); }
+  #eggToast .when { align-self: flex-start; font-size: .74rem; color: rgba(255,255,255,.5); padding-top: 1px; }
+  #physLayer { position: fixed; inset: 0; z-index: 20; pointer-events: none; overflow: hidden; }
+  body.physics { -webkit-user-select: none; user-select: none; touch-action: none; }
+  body.physics .hint { display: none; }
+  #physLayer .pl { position: fixed; left: 0; top: 0; margin: 0; display: block; text-align: center; white-space: pre; pointer-events: none; will-change: transform; }
+  #physLayer .icon-btn { position: fixed; left: 0; top: 0; margin: 0; pointer-events: auto; will-change: transform; cursor: grab; }
   .round { width: 44px; height: 44px; }
   .round svg { width: 20px; height: 20px; }
   :focus-visible { outline: 2px solid var(--fg); outline-offset: 3px; }
@@ -845,6 +869,190 @@
   }
   if (document.readyState === "complete") setTimeout(start, 250);
   else window.addEventListener("load", function () { setTimeout(start, 250); });
+})();
+</script>
+<script>
+/* Easter egg: click the title 5x -> Apple-style notification, then letters + buttons get gravity */
+(function () {
+  var title = document.querySelector("#home .title");
+  if (!title) return;
+  var MATTER_URL = "https://cdnjs.cloudflare.com/ajax/libs/matter-js/0.19.0/matter.min.js";
+  var clicks = 0, last = 0, fired = false, loading = null;
+
+  function loadMatter() {
+    if (window.Matter) return Promise.resolve();
+    if (loading) return loading;
+    loading = new Promise(function (resolve, reject) {
+      var sc = document.createElement("script");
+      sc.src = MATTER_URL; sc.onload = resolve;
+      sc.onerror = function () { loading = null; reject(new Error("matter failed to load")); };
+      document.head.appendChild(sc);
+    });
+    return loading;
+  }
+
+  title.addEventListener("click", function () {
+    if (fired) return;
+    var now = Date.now();
+    clicks = (now - last > 1100) ? 1 : clicks + 1;
+    last = now;
+    if (clicks === 1) loadMatter().catch(function () {});   // warm up in the background
+    if (clicks >= 5) { fired = true; found(); }
+  });
+
+  function toast() {
+    var t = document.createElement("div");
+    t.id = "eggToast"; t.setAttribute("role", "status");
+    t.innerHTML = '<div class="ico" aria-hidden="true">\ud83e\udd5a</div>' +
+      '<div class="txt"><b>Easter egg found</b><span>Everything has gravity now. Try dragging!</span></div>' +
+      '<div class="when">now</div>';
+    document.body.appendChild(t);
+    void t.offsetWidth;
+    t.classList.add("show");
+    setTimeout(function () { t.classList.remove("show"); }, 4200);
+    setTimeout(function () { t.remove(); }, 5000);
+  }
+
+  function found() {
+    toast();
+    loadMatter().then(physics).catch(function () {});
+  }
+
+  function physics() {
+    var M = window.Matter, Engine = M.Engine, World = M.World, Bodies = M.Bodies, Body = M.Body;
+    var home = document.getElementById("home");
+    var nav = home.querySelector(".icons");
+    var btns = Array.prototype.slice.call(nav.querySelectorAll(".icon-btn"));
+
+    var layer = document.createElement("div");
+    layer.id = "physLayer";
+    document.body.appendChild(layer);
+    document.body.classList.add("physics");
+
+    // keep the page layout steady once the pieces leave their spots
+    var tr = title.getBoundingClientRect(), nr = nav.getBoundingClientRect();
+    title.style.width = tr.width + "px"; title.style.height = tr.height + "px";
+    nav.style.width = nr.width + "px"; nav.style.height = nr.height + "px";
+
+    // measure every character where it sits now (keeps kerning and spacing exact)
+    var cs = getComputedStyle(title);
+    var tnode = title.firstChild;
+    var text = title.textContent;
+    var rects = [], rng = document.createRange();
+    for (var i = 0; i < text.length; i++) {
+      rng.setStart(tnode, i); rng.setEnd(tnode, i + 1);
+      rects.push(rng.getBoundingClientRect());
+    }
+    title.textContent = "";
+    var letters = rects.map(function (_, k) {
+      var sp = document.createElement("span");
+      sp.textContent = text.charAt(k);
+      return sp;
+    });
+    var items = [];
+    var brects = btns.map(function (b) { return b.getBoundingClientRect(); });
+
+    var engine = Engine.create();
+    engine.gravity.y = 1;
+    var bodies = [];
+
+    // measure each glyph's real ink box so collisions match what you see
+    var ctx = document.createElement("canvas").getContext("2d");
+    ctx.font = cs.fontWeight + " " + cs.fontSize + " " + cs.fontFamily;
+    letters.forEach(function (el, k) {
+      var r = rects[k], ch = text.charAt(k);
+      var m = ctx.measureText(ch);
+      var L = r.height;                                  // line box height (line-height is 1)
+      var fa = m.fontBoundingBoxAscent || L * 0.8, fd = m.fontBoundingBoxDescent || L * 0.2;
+      var base = (L - (fa + fd)) / 2 + fa;               // baseline y inside the box
+      var inkTop = base - (m.actualBoundingBoxAscent || L * 0.5);
+      var inkBot = base + (m.actualBoundingBoxDescent || 0);
+      var inkW = (m.actualBoundingBoxLeft || 0) + (m.actualBoundingBoxRight || r.width * 0.6);
+      var inkH = Math.max(inkBot - inkTop, 6);
+      var oy = (inkTop + inkBot) / 2 - L / 2;            // ink centre vs box centre
+      var ox = ((m.actualBoundingBoxRight || 0) - (m.actualBoundingBoxLeft || 0)) / 2 - r.width / 2;
+      el.className = "pl";
+      el.style.display = "";
+      el.style.width = r.width + "px"; el.style.height = r.height + "px";
+      el.style.fontWeight = cs.fontWeight; el.style.fontSize = cs.fontSize; el.style.fontFamily = cs.fontFamily;
+      el.style.letterSpacing = cs.letterSpacing; el.style.lineHeight = r.height + "px";
+      el.style.color = cs.color;
+      layer.appendChild(el);
+      var b = Bodies.rectangle(r.left + r.width / 2 + ox, r.top + r.height / 2 + oy,
+        Math.max(inkW, 8), inkH,
+        { chamfer: { radius: Math.min(4, inkH / 4, inkW / 4) }, restitution: 0.35, friction: 0.4, frictionAir: 0.012, density: 0.002 });
+      items.push({ el: el, body: b, w: r.width, h: r.height, ox: ox, oy: oy });
+      bodies.push(b);
+    });
+    btns.forEach(function (el, k) {
+      var r = brects[k];
+      el.style.transition = "background .2s ease, border-color .2s ease";
+      layer.appendChild(el);
+      var b = Bodies.circle(r.left + r.width / 2, r.top + r.height / 2, r.width / 2,
+        { restitution: 0.5, friction: 0.1, frictionAir: 0.01, density: 0.004 });
+      items.push({ el: el, body: b, w: r.width, h: r.height, ox: 0, oy: 0 });
+      bodies.push(b);
+    });
+    bodies.forEach(function (b) {
+      Body.setVelocity(b, { x: (Math.random() - 0.5) * 4, y: -Math.random() * 3 });
+      Body.setAngularVelocity(b, (Math.random() - 0.5) * 0.12);
+    });
+    World.add(engine.world, bodies);
+
+    // walls (rebuilt on resize)
+    var walls = [];
+    function buildWalls() {
+      if (walls.length) World.remove(engine.world, walls);
+      var W = window.innerWidth, H = window.innerHeight, T = 300, o = { isStatic: true, friction: 0.5 };
+      walls = [
+        Bodies.rectangle(W / 2, H - 6 + T / 2, W * 4, T, o),
+        Bodies.rectangle(-T / 2, H / 2, T, H * 6, o),
+        Bodies.rectangle(W + T / 2, H / 2, T, H * 6, o),
+        Bodies.rectangle(W / 2, -H - T / 2, W * 4, T, o)
+      ];
+      World.add(engine.world, walls);
+      bodies.forEach(function (b) {   // pull anything stranded off-screen back in
+        var p = b.position;
+        if (p.x < 0 || p.x > W || p.y > H) Body.setPosition(b, { x: Math.min(Math.max(p.x, 40), W - 40), y: Math.min(p.y, H - 40) });
+      });
+    }
+    buildWalls();
+    window.addEventListener("resize", buildWalls);
+
+    // dragging
+    var mouse = M.Mouse.create(document.body);
+    mouse.element.removeEventListener("mousewheel", mouse.mousewheel);
+    mouse.element.removeEventListener("DOMMouseScroll", mouse.mousewheel);
+    World.add(engine.world, M.MouseConstraint.create(engine, {
+      mouse: mouse, constraint: { stiffness: 0.2, damping: 0.05, render: { visible: false } }
+    }));
+
+    // a drag must not count as a click on a button
+    var down = null, moved = false;
+    document.addEventListener("pointerdown", function (e) { down = { x: e.clientX, y: e.clientY }; moved = false; }, true);
+    document.addEventListener("pointermove", function (e) {
+      if (down && Math.hypot(e.clientX - down.x, e.clientY - down.y) > 6) moved = true;
+    }, true);
+    document.addEventListener("click", function (e) {
+      if (moved && e.target.closest && e.target.closest(".icon-btn")) { e.preventDefault(); e.stopPropagation(); }
+      moved = false;
+    }, true);
+    document.addEventListener("dragstart", function (e) { e.preventDefault(); });
+
+    // loop
+    var prev = performance.now();
+    function frame(now) {
+      var dt = Math.min(now - prev, 32); prev = now;
+      Engine.update(engine, dt);
+      for (var n = 0; n < items.length; n++) {
+        var it = items[n], p = it.body.position;
+        it.el.style.transformOrigin = (it.w / 2 + it.ox) + "px " + (it.h / 2 + it.oy) + "px";
+        it.el.style.transform = "translate(" + (p.x - it.w / 2 - it.ox).toFixed(2) + "px," + (p.y - it.h / 2 - it.oy).toFixed(2) + "px) rotate(" + it.body.angle.toFixed(4) + "rad)";
+      }
+      requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+  }
 })();
 </script>
 </body>
