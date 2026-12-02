@@ -95,7 +95,7 @@
   .hint.h-community { --tx: 0%; --ty: 0%; }
   .hint.h-games { --tx: 1%; --ty: 24%; left: calc(100% + 6px); top: 50%; }
   .hint.h-mc { --tx: 6%; --ty: 100%; }
-  .icon-btn:hover .hint, .icon-btn:focus-visible .hint { opacity: 1; transform: translate(0, 0); }
+  .icon-btn:hover .hint, .icon-btn:focus-visible .hint, .hint.show { opacity: 1; transform: translate(0, 0); }
   .title { transition: color .3s ease; }
   .home-inner:has(.mc-btn:hover) .title, .home-inner:has(.mc-btn:focus-visible) .title { color: #3a3a3a; }
   .round { width: 44px; height: 44px; }
@@ -812,6 +812,32 @@
   renderGrid();
   updateCart(false);
   route();
+})();
+</script>
+<script>
+/* hover hints: intro peek on load; on touch devices, then cycle through them forever */
+(function () {
+  var hints = Array.prototype.slice.call(document.querySelectorAll(".icon-btn .hint"));
+  if (!hints.length) return;
+  var touch = window.matchMedia("(hover: none)").matches;
+  var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var timer = null, i = 0;
+  function all(on) { hints.forEach(function (h) { h.classList.toggle("show", on); }); }
+  function only(n) { hints.forEach(function (h, k) { h.classList.toggle("show", k === n); }); }
+  function cycle() {
+    if (document.hidden || !document.getElementById("home").classList.contains("active")) { only(-1); }
+    else { only(i % hints.length); i++; }
+    timer = setTimeout(cycle, 1700);
+  }
+  function start() {
+    all(true);                                  // pop all three
+    setTimeout(function () {
+      all(false);                               // ...for ~0.7s
+      if (touch && !reduce) timer = setTimeout(cycle, 600);   // mobile: then rotate
+    }, 700 + 350);                              // +350ms so the fade-in finishes
+  }
+  if (document.readyState === "complete") setTimeout(start, 250);
+  else window.addEventListener("load", function () { setTimeout(start, 250); });
 })();
 </script>
 </body>
